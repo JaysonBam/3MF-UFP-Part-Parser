@@ -1,26 +1,89 @@
 import JSZip from 'jszip';
-import type { Part } from '../types/index';
+import type { Part, Material } from '../types/index';
+import { extractImage } from '../utils/imageUtils';
 
-export async function parseUltimaker(_zip: JSZip, startPartNumber: number): Promise<Part[]> {
-    // Simulate processing delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
 
-    // Mock extraction
-    // const gcode = await zip.file("3D/model.gcode")?.async("string");
-    
-    // Mock Data
-    const parts: Part[] = [
-        {
-            number: startPartNumber,
-            name: "Ultimaker Bracket",
-            printingTime: 8640,  // 2.4 hours
-            imageUrl: "https://placehold.co/150x150?text=Ultimaker+Part",
-            supportUsed: true,
-            materials: [
-                { type: "Tough PLA", brand: "Ultimaker", weight: 85.0, cost: 4.20, length: 250 }
-            ]
+async function getPartName(UfpGlobalFile: JSZip.JSZipObject): Promise<string> {
+    try {
+        const ufpData = JSON.parse(await UfpGlobalFile.async("string"));
+        const objects = ufpData.metadata?.objects || [];
+        if (Array.isArray(objects)) {
+            const nameCounts: Record<string, number> = {};
+            for (const obj of objects) {
+                let name = obj.name || "Unknown Object";
+                // Remove suffix like (1), (2) first, e.g., "file.stl(1)" -> "file.stl"
+                name = name.replace(/\(\d+\)$/, '').trim();
+                // Remove file extension if present
+                name = name.replace(/\.(stl|obj|3mf)$/i, '');
+                
+                nameCounts[name] = (nameCounts[name] || 0) + 1;
+            }
+
+            const parts: string[] = [];
+            Object.keys(nameCounts).sort().forEach(name => {
+                const count = nameCounts[name];
+                parts.push(count > 1 ? `${name} x${count}` : name);
+            });
+            
+            if (parts.length > 0) {
+                return parts.join(", ");
+            }
         }
-    ];
+    } catch (e) {
+        console.warn("Failed to parse UFP_Global.json for names", e);
+    }
+    return "Unknown Part";
+}
 
-    return parts;
+export async function parseUltimaker(zip: JSZip, startPartNumber: number): Promise<Part[]> {
+    const sliceMatadataFile = zip.file("/Cura/slicemetadata.json");
+    const UfpGlobalFile = zip.file("/Metadata/UFP_Global.json");
+    const thumbnailFile = zip.file("/Metadata/thumbnail.png");
+    const modelFile = zip.file("/3D/model.gcode");    
+
+    if (!sliceMatadataFile || !UfpGlobalFile) {
+        console.warn("One or more required files could not be extracted");
+        return [];
+    }
+
+    try {
+        const PrintingInfo = JSON.parse(await sliceMatadataFile.async("string"));
+        
+        let printingTime = 0;
+        if (modelFile) {
+            // Read first 20KB as text to find header
+            const content = await modelFile.async("string");
+            const header = content.substring(0, 20000); // Limit search scope
+            const match = header.match(/;PRINT.TIME:(\d+)/);
+            if (match) {
+                printingTime = parseInt(match[1], 10);
+            }
+        }
+
+        const partName = await getPartName(UfpGlobalFile);
+
+        let part: Part;
+        const materials: Material[] = [0, 1].map(i => ({
+            type: PrintingInfo[`extruder_${i}`]?.all_settings?.material_type || "Unknown",
+            brand: PrintingInfo[`extruder_${i}`]?.all_settings?.material_brand || "Unknown",
+            weight: PrintingInfo.material?.weight?.[i] || 0,
+            length: PrintingInfo.material?.length?.[i] || 0,
+            cost: PrintingInfo.material?.cost?.[i] || 0,
+        })).filter(m => m.weight > 0);
+        
+        part = {
+           number: startPartNumber,
+           name: partName,
+           printingTime: printingTime,
+           supportUsed: true,
+           materials: materials,
+           imageUrl: await extractImage(thumbnailFile, `Part ${startPartNumber}`)
+        }
+
+        return [part];
+    } catch (error) {
+        console.error("Failed to parse file", error);
+        return [];  
+    }
+
 }
