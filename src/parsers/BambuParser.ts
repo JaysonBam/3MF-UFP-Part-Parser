@@ -35,8 +35,6 @@ export async function parseBambu(zip: JSZip, startPartNumber: number, filename: 
             const predictionEl = plate.querySelector('metadata[key="prediction"]');
             const printingTime = predictionEl ? parseFloat(predictionEl.getAttribute("value") || "0") : 0;
 
-            const supportEl = plate.querySelector('metadata[key="support"]');
-            const supportUsed = supportEl ? supportEl.getAttribute("value") === "true" : false;
             const materials: Material[] = [];
             const filamentEntries = plate.querySelectorAll("filament");
             for (const filament of filamentEntries) {
@@ -57,7 +55,6 @@ export async function parseBambu(zip: JSZip, startPartNumber: number, filename: 
                 number,
                 name,
                 printingTime,
-                supportUsed,
                 materials,
                 imageUrl
             });

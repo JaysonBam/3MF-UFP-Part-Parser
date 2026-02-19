@@ -10,7 +10,6 @@ export interface Part {
   number: number;
   name: string;
   printingTime: number; // in seconds
-  supportUsed: boolean;
   materials: Material[];
   imageUrl: string; 
 }

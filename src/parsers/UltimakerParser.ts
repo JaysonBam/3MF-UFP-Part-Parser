@@ -75,7 +75,6 @@ export async function parseUltimaker(zip: JSZip, startPartNumber: number): Promi
            number: startPartNumber,
            name: partName,
            printingTime: printingTime,
-           supportUsed: true,
            materials: materials,
            imageUrl: await extractImage(thumbnailFile, `Part ${startPartNumber}`)
         }
