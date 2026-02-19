@@ -1,8 +1,8 @@
 import JSZip from 'jszip';
 import type { Part } from '../types/index';
 // Mock imports - in real app would use dynamic imports or dependency injection
-import { parseBambu } from '../parsers/BambuParser';
-import { parseUltimaker } from '../parsers/UltimakerParser';
+import { parseBambu } from '../parsers/BambuParser.ts';
+import { parseUltimaker } from '../parsers/UltimakerParser.ts';
 
 export interface QueueCallbacks {
     onProgress: (processedCount: number, totalCount: number, currentFileName: string) => void;
@@ -95,9 +95,12 @@ export class QueueProcessor {
             // The parser returns parts starting at this index
             const startIndex = this.globalPartCounter + 1; 
 
+            // Extract bare filename (remove extension)
+            const bareFilename = currentFile.name.replace(/(\.gcode\.3mf|\.ufp)$/i, '');
+
             if (isBambu) {
                 this.callbacks.onLog(`Routing to Bambu Parser...`, 'info');
-                newParts = await parseBambu(zip, startIndex);
+                newParts = await parseBambu(zip, startIndex, bareFilename);
             } else if (isUltimaker) {
                 this.callbacks.onLog(`Routing to Ultimaker Parser...`, 'info');
                 newParts = await parseUltimaker(zip, startIndex);
