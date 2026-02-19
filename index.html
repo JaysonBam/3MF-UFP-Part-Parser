@@ -1,13 +1,49 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>vite-project</title>
+    <title>3MF & UFP Parser</title>
+    <!-- Basic styling link, assuming it will be bundled or just linked -->
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <h1>3D Print File Parser Queue</h1>
+      
+      <div class="upload-section">
+        <label for="file-input" class="file-label">
+            Select files (.gcode.3mf, .ufp)
+        </label>
+        <input type="file" id="file-input" multiple accept=".3mf,.ufp" />
+        <p class="hint">Files are processed sequentially to avoid freezing the browser.</p>
+      </div>
+
+      <div class="status-panel">
+        <div class="status-header">
+            <h2>Queue Status</h2>
+            <span id="queue-count">0 files pending</span>
+        </div>
+        <div class="progress-bar-container">
+            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+        <p id="status-text">Ready for upload.</p>
+      </div>
+
+      <div class="log-panel">
+        <h3>Activity Log</h3>
+        <div id="log-output" class="log-output">
+            <!-- Logs go here -->
+        </div>
+      </div>
+
+      <div id="results-panel" class="results-panel hidden">
+        <h3>Final Results (JSON)</h3>
+        <textarea id="json-output" readonly></textarea>
+        <h3>Parsed Parts Table</h3>
+        <div id="table-container"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
