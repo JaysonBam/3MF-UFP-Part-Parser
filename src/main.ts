@@ -71,10 +71,10 @@ function displayResults(parts: Part[]) {
     thead.innerHTML = `
         <tr>
             <th>#</th>
+            <th>Image</th>
             <th>Name</th>
-            <th>Preview</th>
-            <th>Print Time</th>
-            <th>Materials (Cost)</th>
+            <th>Time</th>
+            <th>Materials Usage Details</th>
         </tr>
     `;
     table.appendChild(thead);
@@ -82,17 +82,21 @@ function displayResults(parts: Part[]) {
     // Body
     const tbody = document.createElement('tbody');
     parts.forEach(part => {
-        const materialInfo = part.materials.map(m => 
-            `${m.brand} ${m.type} ($${m.cost.toFixed(2)})`
-        ).join(', ');
+        // Format material details as a nested list or detailed string
+        const materialDetails = part.materials.map(m => `
+            <div class="material-detail">
+                <strong>${m.brand} ${m.type}</strong><br>
+                ${m.weight.toFixed(2)}g | ${m.length.toFixed(2)}m | $${m.cost.toFixed(2)}
+            </div>
+        `).join('');
 
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${part.number}</td>
-            <td>${part.name}</td>
-            <td><img src="${part.imageUrl}" alt="${part.name}" width="50" height="50"></td>
+            <td class="part-image-cell"><img src="${part.imageUrl}" alt="${part.name}" class="part-thumbnail"></td>
+            <td class="part-name-cell">${part.name}</td>
             <td>${formatTime(part.printingTime)}</td>
-            <td>${materialInfo}</td>
+            <td>${materialDetails}</td>
         `;
         tbody.appendChild(row);
     });

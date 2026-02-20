@@ -101,27 +101,83 @@ input[type="file"] {
 .results-panel textarea {
     width: 100%;
     height: 150px;
-    background: #333;
-    color: white;
-    border: 1px solid #555;
+    background: #2a2a2a;
+    color: #e0e0e0;
+    border: 1px solid #444;
     padding: 10px;
-    font-family: monospace;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.9em;
+    border-radius: 4px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
+    background-color: #1e1e1e;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 th, td {
-    padding: 10px;
-    border: 1px solid #444;
+    padding: 12px 15px;
+    border-bottom: 1px solid #333;
     text-align: left;
+    vertical-align: middle;
 }
 
 th {
-    background: #333;
+    background: #2d2d2d;
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85em;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid #444;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover {
+    background-color: #252525;
+}
+
+.part-image-cell {
+    width: 80px;
+    text-align: center;
+}
+
+.part-thumbnail {
+    max-width: 80px;
+    max-height: 80px;
+    border-radius: 4px;
+    object-fit: contain;
+    background-color: #fff; /* For transparent PNGs */
+}
+
+.part-name-cell {
+    font-weight: 500;
+    color: #4fc3f7;
+}
+
+.material-detail {
+    margin-bottom: 8px;
+    padding: 6px;
+    background: #2a2a2a;
+    border-radius: 4px;
+    border-left: 3px solid #64b5f6;
+    font-size: 0.9em;
+}
+
+.material-detail strong {
+    color: #e0e0e0;
+}
+
+.material-detail:last-child {
+    margin-bottom: 0;
 }
 
 .hidden {
